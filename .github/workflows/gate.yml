@@ -1,0 +1,21 @@
+name: gate
+on:
+  pull_request:
+  merge_group:
+permissions: {}
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - if: github.event_name == 'merge_group'
+        env:
+          BASE: ${{ github.event.merge_group.base_ref }}
+          REPO: ${{ github.repository }}
+        run: |
+          b="${BASE#refs/heads/}"
+          for i in $(seq 1 240); do
+            if git ls-remote --exit-code "https://github.com/$REPO" "refs/heads/go/$b"; then break; fi
+            sleep 20
+          done
+      - run: echo done
